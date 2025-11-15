@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* deep slate */
+      --card:#0b1220;
+      --accent:#ffd166; /* warm yellow */
+      --muted:#cbd5e1;
+      --glass: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+    body{
+      background: radial-gradient(1200px 600px at 10% 20%, rgba(255,209,102,0.06), transparent),
+                  radial-gradient(1000px 500px at 90% 80%, rgba(99,102,241,0.04), transparent),
+                  var(--bg);
+      color:var(--muted);
+      display:flex;align-items:center;justify-content:center;padding:32px;
+    }
+    .wrap{width:min(920px,96%);position:relative}
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);position:relative;overflow:hidden;
+      display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:center;backdrop-filter: blur(6px);
+    }
+    .left h1{margin:0 0 12px 0;font-size:40px;color:white;letter-spacing:0.4px}
+    .left p{margin:0 0 18px 0;font-size:18px;line-height:1.45;color:var(--muted)}
+    .message{background:var(--glass);padding:16px;border-radius:10px;color:#e6eef8;font-size:16px}
+    .meta{margin-top:12px;font-size:13px;color:#9fb0c9}
+
+    .right{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+    .cake{width:220px;height:180px;border-radius:16px;background:linear-gradient(180deg,#fff 0%,#ffe9d6 70%);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 8px 20px rgba(2,6,23,0.5)}
+    .candles{position:absolute;top:18px;display:flex;gap:8px}
+    .candle{width:10px;height:32px;background:#ffd166;border-radius:4px;position:relative;transform-origin:center bottom;animation:flicker 1.4s infinite}
+    .flame{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:8px;height:12px;border-radius:50%;background:linear-gradient(180deg,#ffd166,#ff7b7b);filter:blur(0.2px)}
+    @keyframes flicker{0%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}100%{transform:rotate(-2deg)}}
+
+    /* balloons */
+    .balloon{position:absolute;bottom:-30px;width:56px;height:78px;border-radius:50% 50% 44% 44%;display:flex;align-items:center;justify-content:center}
+    .balloon::after{content:'';position:absolute;bottom:-14px;width:2px;height:18px;background:linear-gradient(#94a3b8,#475569);left:50%;transform:translateX(-50%)}
+    .balloon.one{left:14%;background:linear-gradient(180deg,#fca5a5,#ef4444);animation:rise 8s ease-in infinite;animation-delay:0s}
+    .balloon.two{left:34%;background:linear-gradient(180deg,#93c5fd,#3b82f6);animation:rise 10s ease-in infinite;animation-delay:0.6s}
+    .balloon.three{left:54%;background:linear-gradient(180deg,#bbf7d0,#10b981);animation:rise 9s ease-in infinite;animation-delay:1.1s}
+    .balloon.four{left:74%;background:linear-gradient(180deg,#fef08a,#f59e0b);animation:rise 11s ease-in infinite;animation-delay:1.5s}
+    @keyframes rise{0%{transform:translateY(120%) rotate(-6deg);opacity:0}10%{opacity:1}100%{transform:translateY(-140%) rotate(18deg);opacity:0}}
+
+    /* hearts flow */
+    .hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .heart{position:absolute;bottom:-60px;width:26px;height:26px;transform:rotate(45deg);background:linear-gradient(180deg,#ff93c5,#ff6bcb);border-radius:6px 6px 0 0;opacity:0.95}
+    .heart::before,.heart::after{content:'';position:absolute;background:inherit;border-radius:50%;}
+    .heart::before{width:26px;height:26px;top:-13px;left:0}
+    .heart::after{width:26px;height:26px;left:-13px;top:0}
+
+    @keyframes floatUp{0%{transform: translateY(0) rotate(45deg);opacity:0}10%{opacity:1}100%{transform: translateY(-140vh) rotate(45deg);opacity:0}}
+
+    /* confetti canvas */
+    #confetti{position:absolute;inset:0;pointer-events:none;z-index:6}
+
+    /* reveal overlay */
+    .overlay{position:absolute;inset:0;background:rgba(2,6,23,0.6);display:flex;align-items:center;justify-content:center;z-index:8}
+    .openBox{background:linear-gradient(180deg,#071025,rgba(255,255,255,0.02));padding:26px;border-radius:12px;text-align:center;color:var(--muted);box-shadow:0 10px 30px rgba(2,6,23,0.7);max-width:560px}
+    .openBtn{padding:12px 18px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--accent),#ffb4a2);cursor:pointer;font-weight:700}
+
+    /* footer to display after opening */
+    .footer{grid-column:1 / -1;text-align:center;color:#9fb0c9;font-size:13px;margin-top:6px}
+
+    @media (max-width:760px){.card{grid-template-columns:1fr;padding:18px}.right{order:-1;flex-direction:row}.cake{width:160px;height:120px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="region" aria-label="Birthday greeting card">
+      <canvas id="confetti" width="1600" height="900" aria-hidden="true"></canvas>
+
+      <div class="hearts" id="heartsArea" aria-hidden="true"></div>
+
+      <div class="left">
+        <h1 id="greetingTitle">Happy Birthday!</h1>
+        <p class="message" id="greetingText">Wishing you a calm, joyful day and a year ahead full of good moments. Hope your birthday is just the start of a year filled with happiness and success.</p>
+        <div class="meta">— A friendly birthday note</div>
+      </div>
+
+      <div class="right" aria-hidden="false">
+        <div class="cake" role="img" aria-label="Birthday cake illustration">
+          <div class="candles">
+            <div class="candle"><span class="flame"></span></div>
+            <div class="candle"><span class="flame"></span></div>
+            <div class="candle"><span class="flame"></span></div>
+          </div>
+        </div>
+
+        <div style="position:relative;width:100%;height:120px">
+          <div class="balloon one" aria-hidden="true"></div>
+          <div class="balloon two" aria-hidden="true"></div>
+          <div class="balloon three" aria-hidden="true"></div>
+          <div class="balloon four" aria-hidden="true"></div>
+        </div>
+
+        <button id="celebrateBtn" class="openBtn" aria-label="Open greeting">Open Greeting 🎈</button>
+      </div>
+
+      <div class="footer">Tip: click "Open Greeting" to reveal the message, start hearts/confetti and play a short tune.</div>
+    </div>
+
+    <!-- Overlay shown before opening -->
+    <div class="overlay" id="overlay">
+      <div class="openBox">
+        <h2 style="margin:0 0 8px 0;color:white">Open the Greeting</h2>
+        <p style="margin:0 0 16px 0;font-size:15px;color:var(--muted)">Click the button to reveal the full message and start a short birthday tune (no external files needed).</p>
+        <button id="openFileBtn" class="openBtn">Open 🎉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Confetti (same simple implementation)
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    function fitCanvas(){
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+    }
+    fitCanvas(); window.addEventListener('resize', fitCanvas);
+    function rand(min,max){return Math.random()*(max-min)+min}
+    class Particle{constructor(){this.x=rand(0,canvas.width);this.y=rand(-canvas.height,0);this.size=rand(6,12);this.vx=rand(-1.2,1.2);this.vy=rand(1,4);this.color=['#ffb4a2','#ffd166','#93c5fd','#bbf7d0','#fca5a5'][Math.floor(rand(0,5))];this.tilt=rand(-0.2,0.2);this.opacity=1}update(){this.x+=this.vx;this.y+=this.vy;this.vy+=0.02;this.tilt+=0.03;if(this.y>canvas.height+20){this.y=rand(-40,-10);this.x=rand(0,canvas.width)}}draw(){ctx.save();ctx.translate(this.x,this.y);ctx.rotate(Math.sin(this.tilt));ctx.fillStyle=this.color;ctx.globalAlpha=this.opacity;ctx.fillRect(-this.size/2,-this.size/2,this.size,this.size*0.6);ctx.restore()}}
+    let particles=[];function spawn(n=80){for(let i=0;i<n;i++)particles.push(new Particle());if(particles.length>500)particles=particles.slice(-500)}
+    function animateConfetti(){ctx.clearRect(0,0,canvas.width,canvas.height);for(let p of particles){p.update();p.draw()}requestAnimationFrame(animateConfetti)}
+    spawn(20);animateConfetti();
+
+    // Hearts flow generator
+    const heartsArea = document.getElementById('heartsArea');
+    function createHeart(){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      const size = Math.floor(rand(14,36));
+      h.style.width = size + 'px';
+      h.style.height = size + 'px';
+      h.style.left = Math.floor(rand(6,94)) + '%';
+      h.style.opacity = rand(0.6,1);
+      const delay = rand(0,2);
+      h.style.animation = `floatUp ${rand(6,14)}s linear ${delay}s forwards`;
+      heartsArea.appendChild(h);
+      // remove after animation
+      setTimeout(()=>{h.remove()}, (rand(6,14)+delay)*1000 + 500);
+    }
+
+    // WebAudio: play a short 'Happy Birthday' melody (synth) without external files
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function playHappyBirthday(){
+      if(!audioCtx) audioCtx = new AudioCtx();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.2, now + 0.02);
+      osc.start(now);
+
+      // notes in Hz for a simple melody: Happy Birthday (first phrase)
+      const notes = [264,264,297,264,352,330, 264,264,297,264,396,352]; // approximate
+      let t = 0;
+      for(let i=0;i<notes.length;i++){
+        const freq = notes[i];
+        osc.frequency.setValueAtTime(freq, now + t);
+        // set duration per note
+        t += (i===2||i===8)?0.6:0.45; // a small lengthening on third and ninth notes
+      }
+      // stop after melody
+      osc.stop(now + t + 0.1);
+      // fade out
+      gain.gain.setValueAtTime(0.2, now + t - 0.05);
+      gain.gain.linearRampToValueAtTime(0, now + t + 0.1);
+    }
+
+    // Hook up open button
+    const overlay = document.getElementById('overlay');
+    const openFileBtn = document.getElementById('openFileBtn');
+    const celebrateBtn = document.getElementById('celebrateBtn');
+
+    function startCelebration(){
+      // reveal hearts periodically
+      const heartInterval = setInterval(createHeart, 450);
+      // spawn confetti burst
+      spawn(180);
+      // animate cake pulse
+      const cake = document.querySelector('.cake');
+      cake.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:800,easing:'ease-out'});
+      // play tune
+      try{ playHappyBirthday(); }catch(e){console.warn('Audio not allowed yet',e)}
+      // stop hearts after 20s
+      setTimeout(()=>{clearInterval(heartInterval)}, 20000);
+    }
+
+    openFileBtn.addEventListener('click', ()=>{
+      // close overlay and reveal content (simulate opening a file)
+      overlay.style.display = 'none';
+      // small reveal animation
+      const left = document.querySelector('.left');
+      const right = document.querySelector('.right');
+      left.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:600,fill:'forwards'});
+      right.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:650,fill:'forwards'});
+      // start celebration effects
+      startCelebration();
+    });
+
+    celebrateBtn.addEventListener('click', ()=>{ spawn(120); startCelebration(); });
+
+    // Accessibility: keyboard activation
+    openFileBtn.addEventListener('keyup', (e)=>{ if(e.key==='Enter' || e.key===' ') openFileBtn.click(); });
+    celebrateBtn.addEventListener('keyup', (e)=>{ if(e.key==='Enter' || e.key===' ') celebrateBtn.click(); });
+
+    // Prevent accidental autoplay - only play after user interaction (button)
+
+  </script>
+</body>
+</html>
